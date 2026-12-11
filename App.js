@@ -6,7 +6,7 @@ import { deleteDoc, listDocs, getLanguage, setLanguage } from './src/db';
 import { rescheduleAll } from './src/notify';
 import DocumentForm from './src/DocumentForm';
 import BackupScreen from './src/BackupScreen';
-import { Footer, Icon, Pill, screenGutter, surface, LanguageSwitcher, useFooterSpacing } from './src/design';
+import { ListDock, Icon, Pill, screenGutter, surface, useFooterSpacing } from './src/design';
 import { LanguageContext, useLanguage } from './src/uiLanguage';
 import { docTitle, normalizeLanguage, text } from './src/strings';
 import { COLORS, daysLeft, statusOf, toISO } from './src/theme';
@@ -72,11 +72,7 @@ function Screens() {
   const shown = data.filter(d => filter === 'all' || d.status === filter);
   const next = data.filter(d => d.remaining >= 0).reduce((best,d) => !best || d.remaining < best.remaining ? d : best, null);
   const isEmpty = !data.length && !error && !busy;
-  const header = <View>
-        <View style={s.top}>
-          <View style={s.offline}><View style={s.offlineDot}/><Text style={s.badgeText}>{t('offline')}</Text></View>
-          <View style={s.controls}><LanguageSwitcher compact/><Pressable accessibilityRole="button" style={s.link} onPress={() => setScreen('backup')}><Text style={s.linkText}>{t('backup')}</Text></Pressable></View>
-        </View>
+  const header = <View style={s.head}>
         {!!data.length && <Text style={[s.brand,align]}>Wra9i</Text>}
         <Text accessibilityRole="header" style={[s.title,align]}>{t('list')}</Text>
   </View>;
@@ -89,7 +85,7 @@ function Screens() {
         <Text style={s.emptyBody}>{t('emptyBody')}</Text>
       </View></View>
     </ScrollView>
-    <Footer onLayout={onFooterLayout} label={t('add')} onPress={add}/>
+    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')}/>
   </View>;
   return <View style={s.fill}>
     <FlatList style={s.fill} contentContainerStyle={[s.page,{paddingBottom}]} data={shown} keyExtractor={d => String(d.id)}
@@ -111,7 +107,7 @@ function Screens() {
       </View>}
       renderItem={({item:d}) => <DocumentRow doc={d} onPress={() => edit(d)} />}
     />
-    <Footer onLayout={onFooterLayout} label={t('add')} onPress={add} />
+    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')} />
   </View>;
 }
 
@@ -134,11 +130,8 @@ function DocumentRow({doc:d,onPress}) {
 }
 const s = StyleSheet.create({
   fill:{flex:1}, safe:{flex:1,backgroundColor:COLORS.bg}, page:{paddingHorizontal:screenGutter,paddingTop:16,paddingBottom:8,flexGrow:1},
-  top:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:16},
-  offline:{flexDirection:'row',alignItems:'center',flexShrink:1,gap:6,borderRadius:999,backgroundColor:COLORS.soft,paddingHorizontal:12,paddingVertical:8},
-  offlineDot:{width:8,aspectRatio:1,borderRadius:4,backgroundColor:'#e5a537'},badgeText:{color:COLORS.brand,fontSize:13,fontWeight:'700',flexShrink:1},
+  head:{marginBottom:14},
   brand:{color:COLORS.mute,fontSize:14,marginBottom:3},title:{color:COLORS.ink,fontSize:34,fontWeight:'800'},
-  controls:{flexDirection:'row',flexWrap:'wrap',maxWidth:'100%',alignItems:'center',gap:6},
   link:{minHeight:48,justifyContent:'center',flexShrink:1,paddingHorizontal:15,borderWidth:1,borderColor:COLORS.brand,borderRadius:999},
   linkText:{color:COLORS.brand,fontSize:14,fontWeight:'700',textAlign:'center'},
   hero:{...surface,backgroundColor:COLORS.brand,padding:18,marginTop:18,marginBottom:8},

@@ -83,3 +83,11 @@ Ajout simplifié : type, date via le calendrier Android, puis Enregistrer. Les c
 Le nouvel écran reprend le modèle crème et vert : prochaine échéance, filtres, état vide et boutons fixes. La barre d’un document indique la part du temps restant depuis son ajout (0 % une fois expiré). L’anglais est la langue initiale. Le sélecteur EN/FR/AR est disponible sur l’accueil et dans Sauvegarde. La préférence est enregistrée dans la base SQLite ; les rappels à venir sont reprogrammés dans la langue choisie. Le sélecteur de date Android et les fenêtres système peuvent suivre la langue du téléphone.
 
 Le projet conserve le même identifiant Android. Pour mettre à jour l’APK de test fourni, installez le nouveau fichier par-dessus l’ancien, sans désinstaller. Exportez une sauvegarde avant toute désinstallation. Vérification Web (interface seulement) : `npx expo export --platform web --output-dir /tmp/wra9i-web` puis `node scripts/visual-qa.cjs /tmp/wra9i-web /tmp/wra9i-qa` avec Chrome installé.
+
+## Version 1.0.3
+
+Le bas du formulaire ne passe plus sous le bouton Enregistrer : le contenu défilant réserve la hauteur exacte du pied de page, et les liens situés sous le pli restent entiers. Sur les écrans courts (710 px de haut ou moins), les espacements se resserrent pour que le bloc principal tienne au-dessus du pied de page.
+
+## Version 1.0.4
+
+Les trois commandes de l’en-tête (badge hors ligne, langue, sauvegarde) passent dans une barre en bas de l’écran, sous le bouton « + Ajouter un document » et séparée par un filet fin. En arabe la barre est inversée : badge à droite, sauvegarde à gauche. Le choix de la langue s’ouvre dans cette barre et reste sur une seule ligne à 320 px de large. L’écran d’ajout garde uniquement le bouton Enregistrer en bas.
