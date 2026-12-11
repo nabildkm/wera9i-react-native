@@ -1,0 +1,85 @@
+# Wra9i — version hors ligne (React Native / Expo)
+
+Application de rappel d'expiration de documents : CIN, passeport, vignette, visite technique, assurance, permis, carte grise.
+Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement.
+
+## Ce que fait cette version
+
+- Ajouter / modifier / supprimer des documents (type, titre, date d'expiration, titulaire, numéro, notes).
+- Rappel avant expiration (7, 15, 30, 60 ou 90 jours), notification locale à 09:00 le jour du rappel.
+- Liste avec code couleur : vert (valide), orange (bientôt), rouge (expiré) + filtre.
+- Sauvegarde : export JSON (partage vers Drive / WhatsApp / fichiers) et restauration depuis un fichier.
+- Bouton « Tester une notification » pour vérifier que les rappels marchent sur le téléphone.
+
+## Ce qui n'est pas là (volontairement)
+
+- Pas de compte, pas de connexion Google : la base est locale (SQLite).
+- Pas de synchronisation entre téléphones.
+- Pas de paiement / abonnement Pro, pas de limite de documents.
+- Pas de backend : le projet Laravel reste à part et n'est pas utilisé ici.
+
+## Structure
+
+```
+App.js                 écran liste (point d'entrée)
+src/db.js              SQLite local (expo-sqlite) : documents + export/restauration
+src/notify.js          notifications locales (expo-notifications), programme les rappels
+src/theme.js           couleurs, types de documents, calculs de dates
+src/DocumentForm.js    formulaire ajout / modification
+src/BackupScreen.js    sauvegarde, restauration, test de notification
+app.json               configuration Expo (nom, icône, permissions Android)
+android/               projet Android généré (expo prebuild) — utilisé pour construire l'APK
+```
+
+## Construire un APK
+
+```bash
+npm install
+npx expo prebuild --platform android      # déjà fait : dossier android/ inclus
+cd android && ./gradlew assembleRelease   # APK : android/app/build/outputs/apk/release/app-release.apk
+```
+
+Prérequis : Node 22, JDK 17, Android SDK (platform 37 et build-tools 37.0.0), CMake 3.22.1 et NDK 27.1.12297006. Le projet cible Android API 36. Le dossier Android n’inclut aucune clé : pour un nouveau build local de test, générez une clé de debug dans `android/app/debug.keystore` ou régénérez le projet Android avec Expo. Une nouvelle clé ne permet pas d’installer votre build par-dessus l’APK fourni.
+L'APK de test est signé avec la clé de debug. Pour publier sur le Play Store, il faut une vraie clé de signature (`android/app/build.gradle`, section `signingConfigs`) et un `versionCode` incrémenté à chaque envoi.
+
+## Données
+
+La base SQLite vit dans le stockage privé de l'application (`wra9i.db`). Si l'application est désinstallée, la base part avec elle : c'est pour cela que l'export JSON existe. Les notifications sont reprogrammées à chaque ouverture de l'application.
+
+## Notes de build (machine utilisée pour l'APK livré)
+
+L'APK fourni a été construit sur une machine de 2 Go de RAM, ce qui a demandé quelques réglages. Sur une machine normale, tout peut rester par défaut.
+
+Réglages utilisés dans `android/gradle.properties` (à remettre par défaut si vous avez de la RAM) :
+
+```
+org.gradle.jvmargs=-Xmx1280m -XX:MaxMetaspaceSize=384m
+org.gradle.workers.max=1
+org.gradle.parallel=false
+kotlin.compiler.execution.strategy=in-process
+android.enableMinifyInReleaseBuilds=false
+android.enableResourceOptimizations=false
+android.enablePngCrunchInReleaseBuilds=false
+reactNativeArchitectures=arm64-v8a
+expo.useLegacyPackaging=true
+```
+
+Commande exacte utilisée :
+
+```bash
+./gradlew assembleRelease --no-daemon --max-workers=1 \
+  -PreactNativeArchitectures=arm64-v8a \
+  -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
+```
+
+Prérequis installés en plus du SDK : `cmake;3.22.1` et le NDK `27.1.12297006` (l'architecture nouvelle compile un petit module C++). `expo.useLegacyPackaging=true` compresse les bibliothèques natives dans l'APK (28 Mo -> 16,9 Mo) et elles sont extraites à l'installation. Pour le Play Store, préférez `useLegacyPackaging=false`, activez R8 (`enableMinifyInReleaseBuilds=true`) et signez avec votre propre clé.
+
+## Version 1.0.1
+
+Ajout simplifié : type, date via le calendrier Android, puis Enregistrer. Les champs supplémentaires sont facultatifs. Pour mettre à jour l’APK fourni, installez la nouvelle version par-dessus l’ancienne, sans désinstaller. Les adaptateurs `.web.js` sont réservés à la vérification visuelle dans le navigateur et ne valident ni SQLite ni les notifications Android.
+
+## Version 1.0.2
+
+Le nouvel écran reprend le modèle crème et vert : prochaine échéance, filtres, état vide et boutons fixes. La barre d’un document indique la part du temps restant depuis son ajout (0 % une fois expiré). L’anglais est la langue initiale. Le sélecteur EN/FR/AR est disponible sur l’accueil et dans Sauvegarde. La préférence est enregistrée dans la base SQLite ; les rappels à venir sont reprogrammés dans la langue choisie. Le sélecteur de date Android et les fenêtres système peuvent suivre la langue du téléphone.
+
+Le projet conserve le même identifiant Android. Pour mettre à jour l’APK de test fourni, installez le nouveau fichier par-dessus l’ancien, sans désinstaller. Exportez une sauvegarde avant toute désinstallation. Vérification Web (interface seulement) : `npx expo export --platform web --output-dir /tmp/wra9i-web` puis `node scripts/visual-qa.cjs /tmp/wra9i-web /tmp/wra9i-qa` avec Chrome installé.
