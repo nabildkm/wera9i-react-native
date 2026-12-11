@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, FlatList, ScrollView, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -37,6 +37,9 @@ function Screens() {
   const [filter, setFilter] = useState('all');
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const listRef = useRef(null);
+  const emptyRef = useRef(null);
+  const toTop = () => { listRef.current?.scrollToOffset?.({ offset: 0, animated: true }); emptyRef.current?.scrollTo?.({ y: 0, animated: true }); };
   const back = () => setScreen('list');
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -73,11 +76,14 @@ function Screens() {
   const next = data.filter(d => d.remaining >= 0).reduce((best,d) => !best || d.remaining < best.remaining ? d : best, null);
   const isEmpty = !data.length && !error && !busy;
   const header = <View style={s.head}>
-        {!!data.length && <Text style={[s.brand,align]}>Wra9i</Text>}
+        <View style={s.brandRow}>
+          <Text style={[s.brand,align]}>Wra9i</Text>
+          <View accessible accessibilityLabel={t('offline')} style={s.statusDot}/>
+        </View>
         <Text accessibilityRole="header" style={[s.title,align]}>{t('list')}</Text>
   </View>;
   if(isEmpty) return <View style={s.fill}>
-    <ScrollView style={s.fill} contentContainerStyle={[s.page,{paddingBottom}]}>
+    <ScrollView ref={emptyRef} style={s.fill} contentContainerStyle={[s.page,{paddingBottom}]}>
       {header}
       <View style={s.emptySlot}><View style={s.empty}>
         <View style={s.shield}><Icon name="shield" size={50}/></View>
@@ -85,10 +91,10 @@ function Screens() {
         <Text style={s.emptyBody}>{t('emptyBody')}</Text>
       </View></View>
     </ScrollView>
-    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')}/>
+    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')} onDocs={toTop} count={data.length}/>
   </View>;
   return <View style={s.fill}>
-    <FlatList style={s.fill} contentContainerStyle={[s.page,{paddingBottom}]} data={shown} keyExtractor={d => String(d.id)}
+    <FlatList ref={listRef} style={s.fill} contentContainerStyle={[s.page,{paddingBottom}]} data={shown} keyExtractor={d => String(d.id)}
       refreshing={busy} onRefresh={() => { setBusy(true); refresh(false); }}
       ListHeaderComponent={<View>{header}
         {!!data.length && <>
@@ -107,7 +113,7 @@ function Screens() {
       </View>}
       renderItem={({item:d}) => <DocumentRow doc={d} onPress={() => edit(d)} />}
     />
-    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')} />
+    <ListDock onLayout={onFooterLayout} label={t('add')} onPress={add} onBackup={() => setScreen('backup')} onDocs={toTop} count={data.length} />
   </View>;
 }
 
@@ -131,7 +137,9 @@ function DocumentRow({doc:d,onPress}) {
 const s = StyleSheet.create({
   fill:{flex:1}, safe:{flex:1,backgroundColor:COLORS.bg}, page:{paddingHorizontal:screenGutter,paddingTop:16,paddingBottom:8,flexGrow:1},
   head:{marginBottom:14},
-  brand:{color:COLORS.mute,fontSize:14,marginBottom:3},title:{color:COLORS.ink,fontSize:34,fontWeight:'800'},
+  brandRow:{flexDirection:'row',alignItems:'center',gap:6,marginBottom:3},
+  brand:{color:COLORS.mute,fontSize:14},statusDot:{width:7,height:7,borderRadius:4,backgroundColor:COLORS.ok},
+  title:{color:COLORS.ink,fontSize:34,fontWeight:'800'},
   link:{minHeight:48,justifyContent:'center',flexShrink:1,paddingHorizontal:15,borderWidth:1,borderColor:COLORS.brand,borderRadius:999},
   linkText:{color:COLORS.brand,fontSize:14,fontWeight:'700',textAlign:'center'},
   hero:{...surface,backgroundColor:COLORS.brand,padding:18,marginTop:18,marginBottom:8},

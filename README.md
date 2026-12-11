@@ -91,3 +91,7 @@ Le bas du formulaire ne passe plus sous le bouton Enregistrer : le contenu défi
 ## Version 1.0.4
 
 Les trois commandes de l’en-tête (badge hors ligne, langue, sauvegarde) passent dans une barre en bas de l’écran, sous le bouton « + Ajouter un document » et séparée par un filet fin. En arabe la barre est inversée : badge à droite, sauvegarde à gauche. Le choix de la langue s’ouvre dans cette barre et reste sur une seule ligne à 320 px de large. L’écran d’ajout garde uniquement le bouton Enregistrer en bas.
+
+## Version 1.0.5
+
+La barre du bas devient une pastille flottante, détachée des bords et posée au-dessus de la zone sûre, comme dans la maquette : trois onglets icône + libellé (Papiers avec le nombre de documents, Sauvegarde, langue), la pastille de comptage sur le coin de l’icône, et le miroir complet en arabe. L’état hors ligne devient un petit point vert à côté de « Wra9i » en haut. Toucher « Papiers » remonte la liste en haut, « Sauvegarde » ouvre l’écran de sauvegarde, et la langue ouvre les trois choix au-dessus de la pastille. Les icônes nuage et globe sont deux nouveaux fichiers : `assets/ui-cloud.png` et `assets/ui-globe.png`.
