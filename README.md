@@ -34,6 +34,9 @@ android/               projet Android généré (expo prebuild) — utilisé pou
 
 ## Construire un APK
 
+> Avant de zipper une version, lancez `node scripts/version-check.cjs` : il lit la version dans `app.json`, `package.json`, `package-lock.json` et `android/app/build.gradle` et échoue si l’une des quatre n’est pas d’accord (on peut lui passer la version attendue et le versionCode : `node scripts/version-check.cjs 1.0.7 8`).
+
+
 ```bash
 npm install
 npx expo prebuild --platform android      # déjà fait : dossier android/ inclus

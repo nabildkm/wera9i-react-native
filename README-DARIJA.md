@@ -24,6 +24,9 @@
 
 ## بناء APK
 
+> قبل ما تصنع zip ديال نسخة، خدّم `node scripts/version-check.cjs`: كيقرا النسخة من `app.json` و `package.json` و `package-lock.json` و `android/app/build.gradle` وكيطيح إلا ما كانوش كولهم بحال بحال (تقدر تعطيه النسخة والـ versionCode اللي كتسنى: `node scripts/version-check.cjs 1.0.7 8`).
+
+
 ```bash
 npm install
 npx expo prebuild --platform android --clean
