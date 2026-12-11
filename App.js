@@ -147,7 +147,7 @@ function Screens() {
           <View style={s.hero}>
             <Text style={[s.heroLabel, align]}>{t('next')}</Text>
             <Text style={[s.heroDays, align]}>{!next ? t('noUpcoming') : next.remaining === 0 ? t('today') : days(next.remaining)}</Text>
-            <Text style={[s.heroLabel, align]}>{next ? `${docTitle(lang, next)} · ${date(next.expires_on)}` : t('allExpired')}</Text>
+            <Text style={[s.heroDate, align]}>{next ? `${docTitle(lang, next)} · ${date(next.expires_on)}` : t('allExpired')}</Text>
           </View>
           <View style={s.filters}>{['all', 'soon', 'expired'].map(key =>
             <Pill key={key} label={`${t(key)} ${n(key === 'all' ? data.length : data.filter(d => d.status === key).length)}`} active={filter === key} onPress={() => setFilter(key)} />)}</View>
@@ -195,12 +195,12 @@ const makeStyles = c => StyleSheet.create({
   link: { minHeight: 48, justifyContent: 'center', flexShrink: 1, paddingHorizontal: 15, borderWidth: 1, borderColor: c.brand, borderRadius: 999 },
   linkText: { color: c.brand, fontSize: 14, fontWeight: '700', textAlign: 'center' },
   hero: { ...surf(c), backgroundColor: c.hero, borderColor: c.hero, padding: 18, marginTop: 18, marginBottom: 8 },
-  heroLabel: { color: c.heroMuted, fontSize: 14, lineHeight: 20 }, heroDays: { color: c.heroText, fontSize: 30, fontWeight: '800', marginVertical: 3 },
+  heroLabel: { color: c.heroMuted, fontSize: 14, lineHeight: 20 }, heroDate: { color: c.dateOnHero, fontSize: 14, lineHeight: 20 }, heroDays: { color: c.heroText, fontSize: 30, fontWeight: '800', marginVertical: 3 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
   card: { ...surf(c), minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, marginBottom: 10 },
   cardIcon: { minWidth: 48, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft },
   cardBody: { flex: 1, minWidth: 0 }, cardTitle: { color: c.ink, fontSize: 17, fontWeight: '800' },
-  meta: { color: c.mute, fontSize: 14, marginTop: 2 }, days: { color: c.brand, fontSize: 13, fontWeight: '800', maxWidth: '32%', textAlign: 'right', flexShrink: 1 },
+  meta: { color: c.date, fontSize: 14, marginTop: 2 }, days: { color: c.brand, fontSize: 13, fontWeight: '800', maxWidth: '32%', textAlign: 'right', flexShrink: 1 },
   track: { backgroundColor: c.soft, borderRadius: 4, marginTop: 8, height: 6, overflow: 'hidden' }, bar: { height: '100%', borderRadius: 4 },
   emptySlot: { flex: 1, justifyContent: 'center' }, empty: { alignItems: 'center', paddingVertical: 20, gap: 15 },
   shield: { minHeight: 112, minWidth: 112, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft },

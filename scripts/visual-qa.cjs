@@ -42,21 +42,30 @@ async function run() {
         assert(await p.evaluate(() => [...document.querySelectorAll('[role="button"],[role="radio"],[role="tab"],input[type=date]')].every(e => { const r = e.getBoundingClientRect(); return r.height >= 47.9 && r.left >= -1 && r.right <= innerWidth + 1; })));
         await p.screenshot({ path: path.join(output, `${file}-${screen}.png`) });
       };
-      const openSettings = async () => { await click(L.settings, 'tab'); await wait(L.test); };
+      const openSettings = async () => { await click(L.settings, 'tab'); await wait(L.theme); };
       const openList = async () => { await click(L.docs, 'tab'); await p.waitForFunction(s => document.body.innerText.includes(s), { timeout: 5000 }, L.hero).catch(() => wait(L.empty)); };
+      const dateColors = () => p.evaluate(() => {
+        const leaves = [...document.querySelectorAll('div,span')].filter(e => e.children.length === 0);
+        const hero = leaves.find(e => e.textContent.includes('\u00b7'));
+        const meta = leaves.find(e => /^(Expires|Expire le|Expired|Expir\u00e9 le|\u062a\u0646\u062a\u0647\u064a \u0641\u064a|\u0627\u0646\u062a\u0647\u062a \u0641\u064a)/.test(e.textContent.trim()) && /[\/.-]/.test(e.textContent));
+        return { hero: hero ? getComputedStyle(hero).color : null, meta: meta ? getComputedStyle(meta).color : null };
+      });
       const clickContains = async text => { await p.evaluate(q => { const el = [...document.querySelectorAll('[role="button"]')].find(e => e.textContent.includes(q)); if (el) el.click(); }, text); };
 
       await p.setViewport({ width, height, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
       await p.goto(`http://127.0.0.1:${server.address().port}`);
       await wait(labels.en.empty);
       assert.equal(await bg(), LIGHT_BG, `${file}: default theme is not light`);
-      if (lang !== 'en') { await click(labels.en.settings, 'tab'); await wait(labels.en.test); await click(names[lang], 'radio'); await wait(L.test); await click(L.docs, 'tab'); await wait(L.empty); }
+      if (lang !== 'en') { await click(labels.en.settings, 'tab'); await wait(labels.en.theme); await click(names[lang], 'radio'); await wait(L.theme); await click(L.docs, 'tab'); await wait(L.empty); }
       assert.equal(await p.evaluate(() => document.documentElement.dir), lang === 'ar' ? 'rtl' : 'ltr');
       assert.equal(await p.evaluate(() => document.documentElement.lang), lang);
       await snap('empty');
 
       await p.evaluate(rows => localStorage.setItem('wra9i-preview-only', JSON.stringify(rows)), seed); await p.reload(); await wait(L.hero);
       await snap('list');
+      const lightDates = await dateColors();
+      assert.equal(lightDates.meta, 'rgb(69, 82, 76)', `${file}: light card date colour is ${lightDates.meta}`);
+      assert.equal(lightDates.hero, 'rgb(232, 245, 239)', `${file}: light hero date colour is ${lightDates.hero}`);
       const expiry = await p.evaluate(() => [...document.querySelectorAll('[role=button]')].find(el => el.textContent.includes('84') || el.textContent.includes('٨٤'))?.textContent);
       assert(expiry?.includes(L.passport));
       if (lang === 'ar') {
@@ -89,14 +98,18 @@ async function run() {
         return { text, radios: radios.length, flags };
       });
       assert(settingsInfo.radios >= 6, `${file}: expected theme and language radios, got ${settingsInfo.radios}`);
-      const mustShow = height > 520 ? [L.theme, L.language, L.reminders, L.test] : [L.test];
+      const mustShow = [L.theme, L.language, L.auto, L.light, L.dark, names.en, names.fr, names.ar];
       mustShow.forEach(s => assert(settingsInfo.text.includes(s), `${file}: settings missing "${s}"`));
+      [L.reminders, L.test].forEach(s => assert(!settingsInfo.text.includes(s), `${file}: reminders block still on the settings screen ("${s}")`));
       assert(settingsInfo.flags.filter(f => f.w >= 20 && f.ok).length >= 3, `${file}: the three flags did not render (${JSON.stringify(settingsInfo.flags)})`);
 
       await click(L.dark, 'radio');
       await p.waitForFunction(bg => getComputedStyle(document.body).backgroundColor === bg, { timeout: 5000 }, DARK_BG);
       await snap('settings-dark');
       await openList(); await snap('list-dark');
+      const darkDates = await dateColors();
+      assert.equal(darkDates.meta, 'rgb(176, 190, 182)', `${file}: dark card date colour is ${darkDates.meta}`);
+      assert.equal(darkDates.hero, 'rgb(220, 239, 229)', `${file}: dark hero date colour is ${darkDates.hero}`);
       await click(`+ ${L.add}`); await wait(L.add); await p.waitForSelector('input[type=date]'); await snap('add-dark');
       await clickContains(L.back); await wait(L.hero);
 
@@ -110,7 +123,7 @@ async function run() {
       await openList();
 
       assert.deepEqual(errors, []);
-      console.log(`${file}: empty/list/add/settings in light and dark, flags, radio blocks, theme persists, language persists, filter, date validation, 90-day save passed`);
+      console.log(`${file}: empty/list/add/settings in light and dark, flags, theme/language radios, date colours in both themes, theme persists, language persists, filter, date validation, 90-day save passed`);
       await ctx.close();
     }
   } finally { await browser.close(); }

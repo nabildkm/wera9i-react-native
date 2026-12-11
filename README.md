@@ -9,7 +9,7 @@ Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement
 - Rappel avant expiration (7, 15, 30, 60 ou 90 jours), notification locale à 09:00 le jour du rappel.
 - Liste avec code couleur : vert (valide), orange (bientôt), rouge (expiré) + filtre.
 - Barre d'onglets en bas : « Mes papiers » et « Paramètres ».
-- Paramètres : thème automatique, clair ou sombre, langue (anglais, français, arabe), test d'une notification et nombre de rappels programmés.
+- Paramètres : thème automatique, clair ou sombre, et langue (anglais, français, arabe).
 
 ## Ce qui n'est pas là (volontairement)
 
@@ -93,6 +93,6 @@ Le bas du formulaire ne passe plus sous le bouton Enregistrer : le contenu défi
 
 Les trois commandes de l’en-tête (badge hors ligne, langue, sauvegarde) passent dans une barre en bas de l’écran, sous le bouton « + Ajouter un document » et séparée par un filet fin. En arabe la barre est inversée : badge à droite, sauvegarde à gauche. Le choix de la langue s’ouvre dans cette barre et reste sur une seule ligne à 320 px de large. L’écran d’ajout garde uniquement le bouton Enregistrer en bas.
 
-## Version 1.0.6
+## Version 1.0.7
 
-La barre du bas devient une vraie barre d'onglets, pleine largeur et posée sur un filet fin : « Mes papiers » (avec le nombre de documents sur l'icône) et « Paramètres » (roue dentée), l'onglet actif étant surligné par une pastille arrondie derrière son icône. L'écran Sauvegarde disparaît complètement, avec son bouton, ses textes et l'export / restauration JSON. À la place, un écran Paramètres avec trois blocs : Thème (Automatique, Clair, Sombre), Langue (English, Français, العربية avec les drapeaux) et Rappels (tester une notification, voir le nombre de rappels programmés). Le mode sombre est un vrai thème : toutes les pages, la carte de la prochaine échéance, les filtres, les badges, les barres de progression et la barre d'onglets ont leur palette sombre, et le choix du thème comme de la langue est gardé au redémarrage.
+La barre du bas devient une vraie barre d'onglets, pleine largeur et posée sur un filet fin : « Mes papiers » (avec le nombre de documents sur l'icône) et « Paramètres » (roue dentée), l'onglet actif étant surligné par une pastille arrondie derrière son icône. L'écran Sauvegarde disparaît complètement, avec son bouton, ses textes et l'export / restauration JSON. À la place, un écran Paramètres avec deux blocs : Thème (Automatique, Clair, Sombre) et Langue (English, Français, العربية avec les drapeaux). Le mode sombre est un vrai thème : toutes les pages, la carte de la prochaine échéance, les filtres, les badges, les barres de progression et la barre d'onglets ont leur palette sombre, et le choix du thème comme de la langue est gardé au redémarrage. Les dates ont maintenant leur propre couleur, plus discrète que le titre et confortable à lire dans les deux thèmes, partout où une date s'affiche.

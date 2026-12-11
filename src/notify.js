@@ -87,30 +87,3 @@ async function updateSchedule(docs,lang) {
     return { scheduled: 0, permission: false, error: String(e && e.message ? e.message : e) };
   }
 }
-
-export async function scheduledCount() {
-  try {
-    const list = await Notifications.getAllScheduledNotificationsAsync();
-    return list.length;
-  } catch (e) {
-    return 0;
-  }
-}
-
-export async function sendTest(lang) {
-  const granted = await ensurePermission(lang);
-  if (!granted) return false;
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: text(lang,'testTitle'),
-      body: text(lang,'testBody'),
-      sound: true,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: 10,
-      channelId: CHANNEL,
-    },
-  });
-  return true;
-}

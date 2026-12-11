@@ -21,7 +21,7 @@ export default function ExpiryPicker({ value, onChange, compact = false }) {
   return <View>
     <Pressable accessibilityRole="button" accessibilityLabel={`${t('expiry')}: ${value ? formatDate(value) : t('chooseDate')}`} style={[s.button,compact && s.compactButton]} onPress={show}>
       <Text style={[s.text,align]}>{value ? formatDate(value) : t('chooseDate')}</Text>
-      <Text accessible={false} style={s.text}>▾</Text>
+      <Text accessible={false} style={s.chevron}>▾</Text>
     </Pressable>
     {open && Platform.OS === 'ios' && <DateTimePicker display="inline" mode="date" value={date} themeVariant="auto"
       onChange={(_, next) => { if (next) onChange(toISO(next)); }} />}
@@ -30,5 +30,6 @@ export default function ExpiryPicker({ value, onChange, compact = false }) {
 const makeStyles = c => StyleSheet.create({
   compactButton: { minHeight: 48, padding: 12 },
   button: { ...surf(c), minHeight: 56, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  text: { color: c.brand, fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  text: { color: c.dateField, fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  chevron: { color: c.mute, fontSize: 16 },
 });

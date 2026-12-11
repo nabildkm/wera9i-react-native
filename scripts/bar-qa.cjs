@@ -105,9 +105,9 @@ async function run() {
       await wait(L.en.empty);
       if (lang !== 'en') {
         await click(L.en.settings, 'tab');
-        await wait(L.en.test);
+        await wait(L.en.theme);
         await click(names[lang], 'radio');
-        await wait(T.test);
+        await wait(T.theme);
         await click(T.docs, 'tab');
         await wait(T.empty);
       }
@@ -132,7 +132,7 @@ async function run() {
 
       // settings tab opens the settings screen, documents returns
       await click(T.settings, 'tab');
-      await wait(T.test);
+      await wait(T.theme);
       await p.screenshot({ path: path.join(output, `${file}-settings.png`) });
       const settingsGeo = await p.evaluate(() => {
         const tabs = [...document.querySelectorAll('[role="tab"]')];
