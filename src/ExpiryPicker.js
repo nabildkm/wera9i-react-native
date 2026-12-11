@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { COLORS, parseDay, today, toISO } from './theme';
-import { surface } from './design';
+import { parseDay, today, toISO } from './theme';
+import { surf } from './design';
 import { useLanguage } from './uiLanguage';
+import { useStyles } from './uiTheme';
 
 export default function ExpiryPicker({ value, onChange, compact = false }) {
   const {t,date:formatDate,align}=useLanguage();
+  const s = useStyles(makeStyles);
   const [open, setOpen] = useState(false);
   const date = parseDay(value) || today();
   const show = () => {
@@ -21,12 +23,12 @@ export default function ExpiryPicker({ value, onChange, compact = false }) {
       <Text style={[s.text,align]}>{value ? formatDate(value) : t('chooseDate')}</Text>
       <Text accessible={false} style={s.text}>▾</Text>
     </Pressable>
-    {open && Platform.OS === 'ios' && <DateTimePicker display="inline" mode="date" value={date}
+    {open && Platform.OS === 'ios' && <DateTimePicker display="inline" mode="date" value={date} themeVariant="auto"
       onChange={(_, next) => { if (next) onChange(toISO(next)); }} />}
   </View>;
 }
-const s = StyleSheet.create({
+const makeStyles = c => StyleSheet.create({
   compactButton: { minHeight: 48, padding: 12 },
-  button: { ...surface, minHeight: 56, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  text: { color: COLORS.brand, fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  button: { ...surf(c), minHeight: 56, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  text: { color: c.brand, fontSize: 16, fontWeight: '700', flexShrink: 1 },
 });

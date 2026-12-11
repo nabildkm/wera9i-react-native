@@ -8,8 +8,7 @@ export async function saveDoc(doc) {
   return id;
 }
 export async function deleteDoc(id) { localStorage.setItem(key, JSON.stringify((await listDocs()).filter(d => d.id !== id))); }
-export async function countDocs() { return (await listDocs()).length; }
-export async function exportAll() { throw new Error('Disponible dans l’application Android.'); }
-export async function replaceAll() { throw new Error('Disponible dans l’application Android.'); }
 export async function getLanguage() { return localStorage.getItem('wra9i-preview-language'); }
 export async function setLanguage(lang) { localStorage.setItem('wra9i-preview-language',lang); }
+export async function getTheme() { return localStorage.getItem('wra9i-preview-theme'); }
+export async function setTheme(theme) { localStorage.setItem('wra9i-preview-theme',theme); }

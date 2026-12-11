@@ -77,46 +77,6 @@ export async function deleteDoc(id) {
   await d.runAsync('DELETE FROM documents WHERE id=?', [id]);
 }
 
-export async function countDocs() {
-  const d = await initDb();
-  const r = await d.getFirstAsync('SELECT COUNT(*) AS n FROM documents');
-  return r ? r.n : 0;
-}
-
-export async function exportAll() {
-  const docs = await listDocs();
-  return {
-    app: 'Wra9i',
-    format: 1,
-    exported_at: new Date().toISOString(),
-    documents: docs,
-  };
-}
-
-// Replace everything with the backup contents. Returns how many were imported.
-export async function replaceAll(documents) {
-  const d = await initDb();
-  await d.withTransactionAsync(async () => {
-    await d.runAsync('DELETE FROM documents');
-    for (const doc of documents) {
-      await d.runAsync(
-        'INSERT INTO documents (type, title, holder_name, number, expires_on, remind_days_before, notes, created_at) VALUES (?,?,?,?,?,?,?,?)',
-        [
-          doc.type || 'other',
-          doc.title || '',
-          doc.holder_name || null,
-          doc.number || null,
-          doc.expires_on,
-          Number.isFinite(Number(doc.remind_days_before)) ? Number(doc.remind_days_before) : 30,
-          doc.notes || null,
-          doc.created_at || new Date().toISOString(),
-        ]
-      );
-    }
-  });
-  return documents.length;
-}
-
 export async function getLanguage() {
   const d = await initDb();
   return (await d.getFirstAsync('SELECT value FROM app_settings WHERE key = ?', ['language']))?.value;
@@ -124,4 +84,12 @@ export async function getLanguage() {
 export async function setLanguage(language) {
   const d = await initDb();
   await d.runAsync('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)', ['language', language]);
+}
+export async function getTheme() {
+  const d = await initDb();
+  return (await d.getFirstAsync('SELECT value FROM app_settings WHERE key = ?', ['theme']))?.value;
+}
+export async function setTheme(theme) {
+  const d = await initDb();
+  await d.runAsync('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)', ['theme', theme]);
 }

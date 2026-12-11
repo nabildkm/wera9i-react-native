@@ -2,13 +2,16 @@ import React, { useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { saveDoc } from './db';
 import ExpiryPicker from './ExpiryPicker';
-import { COLORS, TYPES, parseDay } from './theme';
-import { Footer, Icon, Pill, screenGutter, surface, useFooterSpacing } from './design';
+import { TYPES, parseDay } from './theme';
+import { Footer, Icon, Pill, screenGutter, surf, useFooterSpacing } from './design';
 import { useLanguage } from './uiLanguage';
+import { useColors, useStyles } from './uiTheme';
 
 const leads = [7,15,30,60,90];
 export default function DocumentForm({doc,onSaved,onCancel,onDelete}) {
   const {t,align,rtl} = useLanguage();
+  const c = useColors();
+  const s = useStyles(makeStyles);
   const {width,height,fontScale}=useWindowDimensions();
   const compact = height < 640;
   const short = height <= 520;
@@ -57,7 +60,7 @@ export default function DocumentForm({doc,onSaved,onCancel,onDelete}) {
       <View style={[s.grid,tight && s.tightGrid]}>{rows.map((row,i)=><View key={i} style={[s.row,tight && s.tightRow]}>
         {row.map(([key])=><Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:type===key}}
           onPress={()=>setType(key)} style={[s.type,compact && s.compactType,tight && s.tightType,type===key && s.selected]}>
-          <Icon color={type===key?COLORS.brand:COLORS.ink}/><Text style={[s.typeLabel,type===key && {color:COLORS.brand}]}>{t(key)}</Text>
+          <Icon color={type===key?c.brand:c.ink}/><Text style={[s.typeLabel,type===key && {color:c.brand}]}>{t(key)}</Text>
         </Pressable>)}
         {Array.from({length:columns-row.length},(_,k)=><View key={`space-${k}`} pointerEvents="none" style={s.space}/>)}
       </View>)}</View>
@@ -77,7 +80,7 @@ export default function DocumentForm({doc,onSaved,onCancel,onDelete}) {
         <Text style={[s.linkText,align]}>{t(details?'hideDetails':'details')}</Text>
       </Pressable>
       {details && <View style={s.extras}>{[['customTitle',title,setTitle],['holder',holder,setHolder],['number',number,setNumber],['notes',notes,setNotes]].map(([key,state,set])=><View key={key}>
-        <Text style={[s.label,align]}>{t(key)}</Text><TextInput style={[s.input,align]} accessibilityLabel={t(key)} value={state} onChangeText={set} multiline={key==='notes'} placeholder={key==='customTitle'?t(type):undefined}/>
+        <Text style={[s.label,align]}>{t(key)}</Text><TextInput style={[s.input,align]} accessibilityLabel={t(key)} value={state} onChangeText={set} multiline={key==='notes'} placeholder={key==='customTitle'?t(type):undefined} placeholderTextColor={c.mute}/>
       </View>)}</View>}
       {!!doc && <Pressable accessibilityRole="button" onPress={()=>onDelete(doc)} style={s.link}><Text style={[s.error,align]}>{t('delete')}</Text></Pressable>}
       </View>
@@ -86,11 +89,11 @@ export default function DocumentForm({doc,onSaved,onCancel,onDelete}) {
     <Footer onLayout={onFooterLayout} label={t(busy?'saving':'save')} onPress={save} disabled={busy}/>
   </View>;
 }
-const s=StyleSheet.create({
-  fill:{flex:1},wrap:{paddingHorizontal:screenGutter,paddingTop:12,paddingBottom:8},title:{color:COLORS.ink,fontSize:30,fontWeight:'800',marginTop:8},
-  sub:{color:COLORS.mute,fontSize:14,marginTop:5},label:{color:COLORS.ink,fontSize:15,fontWeight:'800',marginTop:17,marginBottom:12},compactWrap:{paddingTop:4},compactTitle:{marginTop:0},shortTitle:{fontSize:26},tightLabel:{marginTop:6,marginBottom:6},tightType:{minHeight:58},tightGrid:{gap:6},tightRow:{gap:6},compactLabel:{marginTop:11,marginBottom:8},compactType:{minHeight:62,padding:4,gap:3},
-  grid:{gap:9},row:{flexDirection:'row',gap:9},type:{...surface,flex:1,minWidth:0,minHeight:74,borderColor:'transparent',borderWidth:2,padding:7,gap:5,alignItems:'center',justifyContent:'center'},
-  selected:{borderColor:COLORS.brand},space:{flex:1},typeLabel:{color:COLORS.ink,fontWeight:'700',fontSize:13,textAlign:'center'},choices:{flexDirection:'row',flexWrap:'wrap',gap:5},
-  error:{color:COLORS.expired,marginTop:6,fontSize:15},footerError:{marginHorizontal:screenGutter},link:{justifyContent:'center',alignSelf:'flex-start',minHeight:48,paddingVertical:7},
-  linkText:{color:COLORS.brand,fontSize:14,fontWeight:'700'},extras:{borderTopWidth:1,borderColor:COLORS.soft},input:{...surface,minHeight:48,padding:12,color:COLORS.ink,fontSize:16},
+const makeStyles = c => StyleSheet.create({
+  fill:{flex:1},wrap:{paddingHorizontal:screenGutter,paddingTop:12,paddingBottom:8},title:{color:c.ink,fontSize:30,fontWeight:'800',marginTop:8},
+  sub:{color:c.mute,fontSize:14,marginTop:5},label:{color:c.ink,fontSize:15,fontWeight:'800',marginTop:17,marginBottom:12},compactWrap:{paddingTop:4},compactTitle:{marginTop:0},shortTitle:{fontSize:26},tightLabel:{marginTop:6,marginBottom:6},tightType:{minHeight:58},tightGrid:{gap:6},tightRow:{gap:6},compactLabel:{marginTop:11,marginBottom:8},compactType:{minHeight:62,padding:4,gap:3},
+  grid:{gap:9},row:{flexDirection:'row',gap:9},type:{...surf(c),flex:1,minWidth:0,minHeight:74,borderColor:'transparent',borderWidth:2,padding:7,gap:5,alignItems:'center',justifyContent:'center'},
+  selected:{borderColor:c.brand},space:{flex:1},typeLabel:{color:c.ink,fontWeight:'700',fontSize:13,textAlign:'center'},choices:{flexDirection:'row',flexWrap:'wrap',gap:5},
+  error:{color:c.expired,marginTop:6,fontSize:15},footerError:{marginHorizontal:screenGutter},link:{justifyContent:'center',alignSelf:'flex-start',minHeight:48,paddingVertical:7},
+  linkText:{color:c.brand,fontSize:14,fontWeight:'700'},extras:{borderTopWidth:1,borderColor:c.line},input:{...surf(c),minHeight:48,padding:12,color:c.ink,fontSize:16},
 });

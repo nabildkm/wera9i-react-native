@@ -1,4 +1,29 @@
-export const COLORS = { ok: '#158557', soon: '#a5640a', expired: '#b42318', bg: '#f6f4ee', ink: '#14201c', mute: '#55645e', brand: '#0b5d4f', soft: '#e3efea' };
+export const PALETTES = {
+  light: {
+    dark: false,
+    ok: '#158557', soon: '#a5640a', expired: '#b42318',
+    bg: '#f6f4ee', ink: '#14201c', mute: '#55645e',
+    brand: '#0b5d4f', primary: '#0b5d4f', onPrimary: '#ffffff',
+    soft: '#e3efea', card: '#ffffff', line: 'rgba(35,53,43,0.12)',
+    hero: '#0b5d4f', heroText: '#ffffff', heroMuted: '#e3f2ed',
+    badge: '#ef8b1f', badgeText: '#ffffff',
+    tabBar: '#ffffff', tabIdle: '#55645e', tabActive: '#e3efea',
+    shadow: '#23352b',
+  },
+  dark: {
+    dark: true,
+    ok: '#4ecfa0', soon: '#f0b45c', expired: '#ff8f85',
+    bg: '#0e1411', ink: '#f0f4f0', mute: '#9daba3',
+    brand: '#63d6a8', primary: '#146b55', onPrimary: '#ffffff',
+    soft: '#1c2722', card: '#17201b', line: 'rgba(255,255,255,0.14)',
+    hero: '#12463a', heroText: '#ffffff', heroMuted: '#cfe8dc',
+    badge: '#e2892f', badgeText: '#ffffff',
+    tabBar: '#131b17', tabIdle: '#93a29a', tabActive: '#22322b',
+    shadow: '#000000',
+  },
+};
+
+export const COLORS = PALETTES.light;
 
 export const TYPES = [
   ['cin', 'CIN'], ['passport', 'Passeport'], ['vignette', 'Vignette'], ['visite_technique', 'Visite technique'],

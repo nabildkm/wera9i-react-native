@@ -8,8 +8,8 @@ Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement
 - Ajouter / modifier / supprimer des documents (type, titre, date d'expiration, titulaire, numéro, notes).
 - Rappel avant expiration (7, 15, 30, 60 ou 90 jours), notification locale à 09:00 le jour du rappel.
 - Liste avec code couleur : vert (valide), orange (bientôt), rouge (expiré) + filtre.
-- Sauvegarde : export JSON (partage vers Drive / WhatsApp / fichiers) et restauration depuis un fichier.
-- Bouton « Tester une notification » pour vérifier que les rappels marchent sur le téléphone.
+- Barre d'onglets en bas : « Mes papiers » et « Paramètres ».
+- Paramètres : thème automatique, clair ou sombre, langue (anglais, français, arabe), test d'une notification et nombre de rappels programmés.
 
 ## Ce qui n'est pas là (volontairement)
 
@@ -22,11 +22,12 @@ Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement
 
 ```
 App.js                 écran liste (point d'entrée)
-src/db.js              SQLite local (expo-sqlite) : documents + export/restauration
+src/db.js              SQLite local (expo-sqlite) : documents
 src/notify.js          notifications locales (expo-notifications), programme les rappels
-src/theme.js           couleurs, types de documents, calculs de dates
+src/theme.js           palettes claire et sombre, types de documents, calculs de dates
 src/DocumentForm.js    formulaire ajout / modification
-src/BackupScreen.js    sauvegarde, restauration, test de notification
+src/SettingsScreen.js  écran Paramètres : thème, langue, rappels
+src/uiTheme.js         contexte du thème (palette claire / sombre)
 app.json               configuration Expo (nom, icône, permissions Android)
 android/               projet Android généré (expo prebuild) — utilisé pour construire l'APK
 ```
@@ -44,7 +45,7 @@ L'APK de test est signé avec la clé de debug. Pour publier sur le Play Store, 
 
 ## Données
 
-La base SQLite vit dans le stockage privé de l'application (`wra9i.db`). Si l'application est désinstallée, la base part avec elle : c'est pour cela que l'export JSON existe. Les notifications sont reprogrammées à chaque ouverture de l'application.
+La base SQLite vit dans le stockage privé de l'application (`wra9i.db`). Si l'application est désinstallée, la base part avec elle. Les notifications sont reprogrammées à chaque ouverture de l'application.
 
 ## Notes de build (machine utilisée pour l'APK livré)
 
@@ -92,6 +93,6 @@ Le bas du formulaire ne passe plus sous le bouton Enregistrer : le contenu défi
 
 Les trois commandes de l’en-tête (badge hors ligne, langue, sauvegarde) passent dans une barre en bas de l’écran, sous le bouton « + Ajouter un document » et séparée par un filet fin. En arabe la barre est inversée : badge à droite, sauvegarde à gauche. Le choix de la langue s’ouvre dans cette barre et reste sur une seule ligne à 320 px de large. L’écran d’ajout garde uniquement le bouton Enregistrer en bas.
 
-## Version 1.0.5
+## Version 1.0.6
 
-La barre du bas devient une pastille flottante, détachée des bords et posée au-dessus de la zone sûre, comme dans la maquette : trois onglets icône + libellé (Papiers avec le nombre de documents, Sauvegarde, langue), la pastille de comptage sur le coin de l’icône, et le miroir complet en arabe. L’état hors ligne devient un petit point vert à côté de « Wra9i » en haut. Toucher « Papiers » remonte la liste en haut, « Sauvegarde » ouvre l’écran de sauvegarde, et la langue ouvre les trois choix au-dessus de la pastille. Les icônes nuage et globe sont deux nouveaux fichiers : `assets/ui-cloud.png` et `assets/ui-globe.png`.
+La barre du bas devient une vraie barre d'onglets, pleine largeur et posée sur un filet fin : « Mes papiers » (avec le nombre de documents sur l'icône) et « Paramètres » (roue dentée), l'onglet actif étant surligné par une pastille arrondie derrière son icône. L'écran Sauvegarde disparaît complètement, avec son bouton, ses textes et l'export / restauration JSON. À la place, un écran Paramètres avec trois blocs : Thème (Automatique, Clair, Sombre), Langue (English, Français, العربية avec les drapeaux) et Rappels (tester une notification, voir le nombre de rappels programmés). Le mode sombre est un vrai thème : toutes les pages, la carte de la prochaine échéance, les filtres, les badges, les barres de progression et la barre d'onglets ont leur palette sombre, et le choix du thème comme de la langue est gardé au redémarrage.
