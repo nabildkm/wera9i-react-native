@@ -75,6 +75,7 @@ function Screens() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const listRef = useRef(null);
+  const notifyWarned = useRef(false);
   const emptyRef = useRef(null);
   const toTop = () => { listRef.current?.scrollToOffset?.({ offset: 0, animated: true }); emptyRef.current?.scrollTo?.({ y: 0, animated: true }); };
   const back = () => setScreen('list');
@@ -94,9 +95,10 @@ function Screens() {
       if (updateReminders === true || updateReminders === 'startup') {
         // ask=true only after a save: the Android permission dialog belongs to a user action.
         const result = await rescheduleAll(rows, lang, { ask: updateReminders === true });
-        if (updateReminders === true && result) {
-          if (!result.permission) Alert.alert(text(lang, 'notificationsOffTitle'), text(lang, 'notificationsOff'));
-          else if (result.error) Alert.alert(text(lang, 'scheduleErrorTitle'), result.error);
+        if (updateReminders === true && result && !notifyWarned.current) {
+          // tell him once per session, not on every save
+          if (!result.permission) { notifyWarned.current = true; Alert.alert(text(lang, 'notificationsOffTitle'), text(lang, 'notificationsOff')); }
+          else if (result.error) { notifyWarned.current = true; Alert.alert(text(lang, 'scheduleErrorTitle'), result.error); }
         }
       }
     } catch { setError('readError'); }
