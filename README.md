@@ -6,7 +6,7 @@ Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement
 ## Ce que fait cette version
 
 - Ajouter / modifier / supprimer des documents (type, titre, date d'expiration, titulaire, numéro, notes).
-- Rappel avant expiration (7, 15, 30, 60 ou 90 jours), notification locale à 09:00 le jour du rappel.
+- Rappels à 30 jours, 7 jours et 1 jour de l'expiration (plus le délai choisi dans le formulaire), notification locale à 09:00.
 - Liste avec code couleur : vert (valide), orange (bientôt), rouge (expiré) + filtre.
 - Barre d'onglets en bas : « Mes papiers » et « Paramètres ».
 - Paramètres : thème automatique, clair ou sombre, et langue (anglais, français, arabe).
