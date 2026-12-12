@@ -88,13 +88,13 @@ function Screens() {
     });
     return () => sub.remove();
   }, [screen, tab]);
-  const refresh = useCallback(async (updateReminders = false) => {
+  const refresh = useCallback(async (updateReminders = false, catchUp = false) => {
     try {
       const rows = await listDocs();
       setDocs(rows); setError('');
       if (updateReminders === true || updateReminders === 'startup') {
         // ask=true only after a save: the Android permission dialog belongs to a user action.
-        const result = await rescheduleAll(rows, lang, { ask: updateReminders === true });
+        const result = await rescheduleAll(rows, lang, { ask: updateReminders === true, catchUp });
         if (updateReminders === true && result && !notifyWarned.current) {
           // tell him once per session, not on every save
           if (!result.permission) { notifyWarned.current = true; Alert.alert(text(lang, 'notificationsOffTitle'), text(lang, 'notificationsOff')); }
@@ -107,7 +107,7 @@ function Screens() {
   useEffect(() => { refresh('startup'); }, [refresh]);
   const add = () => { setEditing(null); setScreen('form'); };
   const edit = d => { setEditing(d); setScreen('form'); };
-  const saved = () => { setFilter('all'); back(); refresh(true); };
+  const saved = () => { setFilter('all'); back(); refresh(true, true); };
   const confirmDelete = d => {
     const remove = async () => {
       try { await deleteDoc(d.id); back(); await refresh(true); }

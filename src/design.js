@@ -70,10 +70,10 @@ export function Footer({ label, onPress, onLayout, disabled = false }) {
   </View>;
 }
 
-export function Pill({ label, active, onPress, radio = false, compact = false }) {
+export function Pill({ label, active, onPress, radio = false, compact = false, testID }) {
   const s = useStyles(makeStyles);
   return <Pressable accessibilityRole={radio ? 'radio' : 'button'} accessibilityState={radio ? { checked: active } : { selected: active }}
-    style={s.pillTouch} onPress={onPress}>
+    style={s.pillTouch} onPress={onPress} testID={testID}>
     <View style={[s.pill, compact && s.compactPill, active && s.active]}><Text style={[s.pillText, active && s.white]}>{label}</Text></View>
   </Pressable>;
 }

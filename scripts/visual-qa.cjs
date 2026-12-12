@@ -144,8 +144,30 @@ async function run() {
       // add screen, in light
       await click(`+ ${L.add}`); await wait(L.add); await waitForTrigger();
       await snap('add');
+      // the three quick date chips sit right under the field, on one row, nothing clipped at 320px
+      const chips = await p.evaluate(() => {
+        const rect = e => { const r = e.getBoundingClientRect(); return { x: +r.left.toFixed(1), y: +r.top.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), b: +r.bottom.toFixed(1), r: +r.right.toFixed(1) }; };
+        return [...document.querySelectorAll('[data-testid="date-chip"]')].map(e => {
+          const label = e.firstElementChild && e.firstElementChild.firstElementChild;
+          return { text: e.textContent.trim(), ...rect(e), label: label ? rect(label) : null };
+        });
+      });
+      assert.equal(chips.length, 3, `${file}: expected three quick date chips, got ${JSON.stringify(chips)}`);
+      const chipTops = chips.map(c => c.y);
+      assert(Math.max(...chipTops) - Math.min(...chipTops) <= 1, `${file}: the quick date chips are not on one row (${chipTops.join('/')})`);
+      chips.forEach((c, i) => {
+        assert(c.h >= 47.9, `${file}: chip ${i} tap target is ${c.h}`);
+        assert(c.x >= 19 && c.r <= width - 19, `${file}: chip ${i} "${c.text}" sticks out (${c.x}..${c.r} of ${width})`);
+        assert(c.label && c.label.h <= 22, `${file}: chip ${i} "${c.text}" label wrapped (${c.label && c.label.h})`);
+      });
       await click(L.save); await wait(L.dateErr);
       await click(L.passport, 'radio'); await click(L.ninety, 'radio');
+      // tapping a chip sets the date straight away and marks itself
+      await p.evaluate(() => document.querySelectorAll('[data-testid="date-chip"]')[0].click());
+      const afterChip = await p.evaluate(l => [...document.querySelectorAll('[role="button"]')].find(e => (e.getAttribute('aria-label') || '').startsWith(l + ':')).getAttribute('aria-label'), L.expiry);
+      assert(!afterChip.includes(L.chooseDate), `${file}: the chip did not set a date (${afterChip})`);
+      const chipBg = await p.evaluate(() => getComputedStyle(document.querySelectorAll('[data-testid="date-chip"]')[0].firstElementChild).backgroundColor);
+      assert.equal(chipBg, LIGHT_CAL.selected, `${file}: the tapped chip is not marked active (${chipBg})`);
       await openCalendar();
       await snap('calendar-light');
       const g = await calendarInfo();
@@ -186,11 +208,10 @@ async function run() {
         const flags = [...document.querySelectorAll('img')].map(i => ({ w: i.getBoundingClientRect().width, ok: i.naturalWidth > 0 }));
         return { text, radios: radios.length, flags };
       });
-      assert(settingsInfo.radios >= 6, `${file}: expected theme and language radios, got ${settingsInfo.radios}`);
+      assert.equal(settingsInfo.radios, 6, `${file}: settings should hold exactly three theme and three language radios, got ${settingsInfo.radios}`);
       const mustShow = [L.theme, L.language, L.auto, L.light, L.dark, names.en, names.fr, names.ar];
       mustShow.forEach(s => assert(settingsInfo.text.includes(s), `${file}: settings missing "${s}"`));
-      [L.reminders, 'Scheduled reminders'].forEach(s => assert(!settingsInfo.text.includes(s), `${file}: reminders block still on the settings screen ("${s}")`));
-      assert(settingsInfo.text.includes(L.temp), `${file}: the temporary notification test row is missing`);
+      [L.reminders, 'Scheduled reminders', L.temp, L.test, 'Temporary test', 'Test a notification', 'Test a notification now'].forEach(s => assert(!settingsInfo.text.includes(s), `${file}: settings still shows a notification control ("${s}")`));
       assert(settingsInfo.flags.filter(f => f.w >= 20 && f.ok).length >= 3, `${file}: the three flags did not render (${JSON.stringify(settingsInfo.flags)})`);
 
       await click(L.dark, 'radio');
@@ -218,7 +239,7 @@ async function run() {
       await openList();
 
       assert.deepEqual(errors, []);
-      console.log(`${file}: empty/list/add/settings in light and dark, flags, theme/language radios, date colours in both themes, theme persists, language persists, filter, date validation, in-app calendar green in both themes with no clipping, day picked and saved, 90-day save passed`);
+      console.log(`${file}: empty/list/add/settings in light and dark, flags, theme/language radios, date colours in both themes, theme persists, language persists, filter, date validation, in-app calendar green in both themes with no clipping, day picked and saved, three quick date chips on one row and working, settings holds only theme and language, 90-day save passed`);
       await ctx.close();
     }
   } finally { await browser.close(); }

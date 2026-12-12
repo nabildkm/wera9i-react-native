@@ -1,8 +1,15 @@
 import { parseDay } from './theme';
 
 // Reminder maths, kept free of React Native so it can be checked on its own.
-// Reminders are fixed at three points before expiry, plus the lead chosen in the form.
-export const REMIND_DAYS = [30, 7, 1];
+// Reminders are fixed at four points: 30, 7 and 1 day before expiry, and on the expiry day itself,
+// plus the lead chosen in the form.
+export const REMIND_DAYS = [30, 7, 1, 0];
+
+// When every scheduled reminder for a document is already behind us but the document has not
+// expired yet, saving it would leave the user with nothing ahead of them. One last-chance reminder
+// goes out this long after the save. One minute: the user has left the form by then, so it does not
+// read as a reaction to the tap, and it still lands in the same sitting rather than hours later.
+export const CATCH_UP_DELAY_MS = 60 * 1000;
 
 export function leadsFor(doc) {
   const chosen = Number(doc && doc.remind_days_before);
@@ -22,4 +29,16 @@ export function reminderTimes(doc, now = Date.now()) {
     if (at.getTime() > now) out.push({ lead, at });
   }
   return out;
+}
+
+// The last-chance reminder: only for a document that has not expired yet and has no scheduled
+// reminder left ahead of it. Returns when it should fire, or null when the ladder already covers it.
+export function catchUpTime(doc, now = Date.now()) {
+  const exp = parseDay(doc && doc.expires_on);
+  if (!exp) return null;
+  const d = new Date(now);
+  const todayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (exp.getTime() < todayStart.getTime()) return null;
+  if (reminderTimes(doc, now).length) return null;
+  return new Date(now + CATCH_UP_DELAY_MS);
 }

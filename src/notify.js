@@ -1,7 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { dateLabel, docTitle, text } from './strings';
-import { reminderTimes } from './reminders';
+import { daysLeft } from './theme';
+import { catchUpTime, reminderTimes } from './reminders';
 
 const CHANNEL = 'wra9i-reminders';
 
@@ -41,7 +42,14 @@ export function rescheduleAll(docs, lang, options = {}) {
   return scheduleQueue;
 }
 
-async function updateSchedule(docs, lang, { ask = false } = {}) {
+// lead is days before expiry: 0 means the reminder for the day it expires.
+function bodyFor(lang, doc, lead) {
+  const date = dateLabel(lang, doc.expires_on);
+  if (lead <= 0) return text(lang,'notificationLeadZero',{date});
+  return text(lang, lead === 1 ? 'notificationLeadOne' : 'notificationLead', { n: lead, date });
+}
+
+async function updateSchedule(docs, lang, { ask = false, catchUp = false } = {}) {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
   } catch (e) {
@@ -57,26 +65,33 @@ async function updateSchedule(docs, lang, { ask = false } = {}) {
   if (!granted) return { scheduled: 0, permission: false, error: null };
   let scheduled = 0;
   let error = null;
+  const send = async (doc, lead, at, lastChance) => {
+    try {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: text(lang,'notificationTitle',{title:docTitle(lang,doc)}),
+          body: bodyFor(lang, doc, lead),
+          sound: true,
+          data: { docId: doc.id, lead, lastChance: !!lastChance },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: at,
+          channelId: CHANNEL,
+        },
+      });
+      scheduled += 1;
+    } catch (e) {
+      if (!error) error = String(e && e.message ? e.message : e);
+    }
+  };
   for (const doc of docs) {
-    for (const { lead, at } of reminderTimes(doc)) {
-      try {
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: text(lang,'notificationTitle',{title:docTitle(lang,doc)}),
-            body: text(lang, lead === 1 ? 'notificationLeadOne' : 'notificationLead', { n: lead, date: dateLabel(lang,doc.expires_on) }),
-            sound: true,
-            data: { docId: doc.id, lead },
-          },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.DATE,
-            date: at,
-            channelId: CHANNEL,
-          },
-        });
-        scheduled += 1;
-      } catch (e) {
-        if (!error) error = String(e && e.message ? e.message : e);
-      }
+    for (const { lead, at } of reminderTimes(doc)) await send(doc, lead, at, false);
+    // A document that expires today but whose 09:00 reminder has already gone by would otherwise
+    // schedule nothing at all, so the save itself earns one last-chance reminder.
+    if (catchUp) {
+      const at = catchUpTime(doc);
+      if (at) await send(doc, daysLeft(doc.expires_on), at, true);
     }
   }
   return { scheduled, permission: true, error };
