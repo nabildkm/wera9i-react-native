@@ -1,4 +1,4 @@
-package app.wra9i.local
+package com.nabil_dk.docly
 
 import android.app.Application
 import android.content.res.Configuration

@@ -80,13 +80,13 @@ Prérequis installés en plus du SDK : `cmake;3.22.1` et le NDK `27.1.12297006` 
 
 ## Version 1.0.1
 
-Ajout simplifié : type, date via le calendrier Android, puis Enregistrer. Les champs supplémentaires sont facultatifs. Pour mettre à jour l’APK fourni, installez la nouvelle version par-dessus l’ancienne, sans désinstaller. Les adaptateurs `.web.js` sont réservés à la vérification visuelle dans le navigateur et ne valident ni SQLite ni les notifications Android.
+Ajout simplifié : type, date via le calendrier de l’application, puis Enregistrer. Les champs supplémentaires sont facultatifs. Un build de ce paquet s’installe à côté de l’ancienne application, pas par-dessus (voir la note sur l’identifiant plus bas). Les adaptateurs `.web.js` sont réservés à la vérification visuelle dans le navigateur et ne valident ni SQLite ni les notifications Android.
 
 ## Version 1.0.2
 
 Le nouvel écran reprend le modèle crème et vert : prochaine échéance, filtres, état vide et boutons fixes. La barre d’un document indique la part du temps restant depuis son ajout (0 % une fois expiré). L’anglais est la langue initiale. Le sélecteur EN/FR/AR est disponible sur l’accueil et dans Sauvegarde. La préférence est enregistrée dans la base SQLite ; les rappels à venir sont reprogrammés dans la langue choisie. Le sélecteur de date Android et les fenêtres système peuvent suivre la langue du téléphone.
 
-Le projet conserve le même identifiant Android. Pour mettre à jour l’APK de test fourni, installez le nouveau fichier par-dessus l’ancien, sans désinstaller. Exportez une sauvegarde avant toute désinstallation. Vérification Web (interface seulement) : `npx expo export --platform web --output-dir /tmp/wra9i-web` puis `node scripts/visual-qa.cjs /tmp/wra9i-web /tmp/wra9i-qa` avec Chrome installé.
+Le paquet Android est `com.nabil_dk.docly`, différent de l’ancien `app.wra9i.local` : Android les traite comme deux applications séparées. Un build de ce paquet s’installe à côté de l’ancienne application, pas par-dessus, et la nouvelle démarre vide ; les documents déjà enregistrés restent dans l’ancienne. Exportez une sauvegarde avant toute désinstallation. Vérification Web (interface seulement) : `npx expo export --platform web --output-dir /tmp/wra9i-web` puis `node scripts/visual-qa.cjs /tmp/wra9i-web /tmp/wra9i-qa` avec Chrome installé.
 
 ## Version 1.0.3
 
