@@ -5,10 +5,11 @@ import { parseDay } from './theme';
 // plus the lead chosen in the form.
 export const REMIND_DAYS = [30, 7, 1, 0];
 
-// When every scheduled reminder for a document is already behind us but the document has not
-// expired yet, saving it would leave the user with nothing ahead of them. One last-chance reminder
-// goes out this long after the save. One minute: the user has left the form by then, so it does not
-// read as a reaction to the tap, and it still lands in the same sitting rather than hours later.
+// A document that expires today earns one last-chance reminder this long after it is saved, on top
+// of the 09:00 reminder for the expiry day itself: the user has just been told this document is
+// running out, and one nudge in the minute after the save is the moment they can still act on it.
+// One minute: the user has left the form by then, so it does not read as a reaction to the tap, and
+// it still lands in the same sitting rather than hours later.
 export const CATCH_UP_DELAY_MS = 60 * 1000;
 
 export function leadsFor(doc) {
@@ -31,14 +32,13 @@ export function reminderTimes(doc, now = Date.now()) {
   return out;
 }
 
-// The last-chance reminder: only for a document that has not expired yet and has no scheduled
-// reminder left ahead of it. Returns when it should fire, or null when the ladder already covers it.
+// The last-chance reminder: for a document whose expiry date is today, and only that day. Anything
+// already expired schedules nothing, and anything expiring later is covered by the ladder.
 export function catchUpTime(doc, now = Date.now()) {
   const exp = parseDay(doc && doc.expires_on);
   if (!exp) return null;
   const d = new Date(now);
   const todayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  if (exp.getTime() < todayStart.getTime()) return null;
-  if (reminderTimes(doc, now).length) return null;
+  if (exp.getTime() !== todayStart.getTime()) return null;
   return new Date(now + CATCH_UP_DELAY_MS);
 }
