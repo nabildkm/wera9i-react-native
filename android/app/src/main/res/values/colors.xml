@@ -4,4 +4,8 @@
   <color name="colorPrimary">#0f766e</color>
   <color name="colorAccent">#0f766e</color>
   <color name="notification_icon_color">#0f766e</color>
+  <color name="datePicker_colorAccent">#0b5d4f</color>
+  <color name="datePicker_colorControlActivated">#0b5d4f</color>
+  <color name="datePicker_colorControlHighlight">#0b5d4f</color>
+  <color name="datePicker_textColorPrimary">#14201c</color>
 </resources>

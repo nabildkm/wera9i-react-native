@@ -1,0 +1,6 @@
+<resources>
+  <color name="datePicker_colorAccent">#63d6a8</color>
+  <color name="datePicker_colorControlActivated">#63d6a8</color>
+  <color name="datePicker_colorControlHighlight">#63d6a8</color>
+  <color name="datePicker_textColorPrimary">#14201c</color>
+</resources>

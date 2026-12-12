@@ -6,9 +6,12 @@ import { surf } from './design';
 import { useLanguage } from './uiLanguage';
 import { useColors, useStyles, useTheme } from './uiTheme';
 
-// the native Android dialog takes its colours from the app theme (styles.xml: colorPrimary /
-// colorAccent = #0f766e, the app green). The button text colours are passed explicitly so the
-// dialog never falls back to the Material blue.
+// The native Android dialog takes its colours from its own dialog theme, not from AppTheme:
+// styles.xml declares DatePickerDialogTheme and AppTheme points at it with
+// android:datePickerDialogTheme. The colours behind it (datePicker_*) are the ones the
+// datetimepicker config plugin in app.json generates, brand green #0b5d4f light / #63d6a8 dark,
+// so a prebuild and the committed android/ tree agree. colorPrimary has no effect on this dialog.
+// The button text colours are passed explicitly so the dialog never falls back to the platform blue.
 export default function ExpiryPicker({ value, onChange, compact = false }) {
   const {t,date:formatDate,align}=useLanguage();
   const s = useStyles(makeStyles);

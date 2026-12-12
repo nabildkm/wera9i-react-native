@@ -3,7 +3,7 @@
     "name": "Docly",
     "slug": "docly",
     "scheme": "wra9i",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "app.wra9i.local",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#0f766e",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -45,7 +45,19 @@
         }
       ],
       "expo-sqlite",
-      "@react-native-community/datetimepicker"
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": { "light": "#0b5d4f", "dark": "#63d6a8" },
+              "colorControlActivated": { "light": "#0b5d4f", "dark": "#63d6a8" },
+              "colorControlHighlight": { "light": "#0b5d4f", "dark": "#63d6a8" },
+              "textColorPrimary": { "light": "#14201c", "dark": "#14201c" }
+            }
+          }
+        }
+      ]
     ]
   }
 }
