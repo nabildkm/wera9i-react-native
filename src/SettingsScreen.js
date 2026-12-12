@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import NotificationTest from './NotificationTest'; // TEMPORARY - remove with the test control
 import { Icon, screenGutter, surf } from './design';
 import { useLanguage } from './uiLanguage';
 import { useColors, useStyles, useTheme } from './uiTheme';
@@ -41,6 +42,9 @@ export default function SettingsScreen() {
         {radio(lang === key)}
       </Pressable>,
     })))}
+
+    {/* TEMPORARY test control: delete this line and the import above once a notification has arrived. */}
+    <NotificationTest />
   </ScrollView>;
 }
 

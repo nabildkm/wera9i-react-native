@@ -14,9 +14,9 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 const labels = {
-  en: { docs: 'Documents', back: 'Back', list: 'My documents', empty: 'Never miss an expiry date', hero: 'Next expiry', add: 'Add a document', save: 'Save', dateErr: 'Choose an expiry date.', settings: 'Settings', theme: 'Theme', language: 'Language', reminders: 'Reminders', test: 'Test a notification', passport: 'Passport', ninety: '90 d', expired: 'Expired', noResults: 'No documents in this filter.', auto: 'Automatic', light: 'Light', dark: 'Dark' },
-  fr: { docs: 'Papiers', back: 'Retour', list: 'Mes papiers', empty: 'Ne ratez plus une échéance', hero: 'Prochaine échéance', add: 'Ajouter un document', save: 'Enregistrer', dateErr: 'Choisissez une date d’expiration.', settings: 'Paramètres', theme: 'Thème', language: 'Langue', reminders: 'Rappels', test: 'Tester une notification', passport: 'Passeport', ninety: '90 j', expired: 'Expirés', noResults: 'Aucun document dans ce filtre.', auto: 'Automatique', light: 'Clair', dark: 'Sombre' },
-  ar: { docs: 'وثائقي', back: 'رجوع', list: 'وثائقي', empty: 'لا تفوّت موعد انتهاء وثائقك', hero: 'أقرب موعد انتهاء', add: 'أضف وثيقة', save: 'حفظ', dateErr: 'اختر تاريخ انتهاء الصلاحية.', settings: 'الإعدادات', theme: 'المظهر', language: 'اللغة', reminders: 'التذكيرات', test: 'جرّب إشعارًا', passport: 'جواز السفر', ninety: '٩٠ يوم', expired: 'منتهية', noResults: 'لا توجد وثائق ضمن هذا الفلتر.', auto: 'تلقائي', light: 'فاتح', dark: 'غامق' },
+  en: { docs: 'Documents', back: 'Back', list: 'My documents', empty: 'Never miss an expiry date', hero: 'Next expiry', add: 'Add a document', save: 'Save', dateErr: 'Choose an expiry date.', settings: 'Settings', theme: 'Theme', language: 'Language', reminders: 'Reminders', test: 'Test a notification', temp: 'Test a notification now', passport: 'Passport', ninety: '90 d', expired: 'Expired', noResults: 'No documents in this filter.', auto: 'Automatic', light: 'Light', dark: 'Dark' },
+  fr: { docs: 'Papiers', back: 'Retour', list: 'Mes papiers', empty: 'Ne ratez plus une échéance', hero: 'Prochaine échéance', add: 'Ajouter un document', save: 'Enregistrer', dateErr: 'Choisissez une date d’expiration.', settings: 'Paramètres', theme: 'Thème', language: 'Langue', reminders: 'Rappels', test: 'Tester une notification', temp: 'Tester une notification maintenant', passport: 'Passeport', ninety: '90 j', expired: 'Expirés', noResults: 'Aucun document dans ce filtre.', auto: 'Automatique', light: 'Clair', dark: 'Sombre' },
+  ar: { docs: 'وثائقي', back: 'رجوع', list: 'وثائقي', empty: 'لا تفوّت موعد انتهاء وثائقك', hero: 'أقرب موعد انتهاء', add: 'أضف وثيقة', save: 'حفظ', dateErr: 'اختر تاريخ انتهاء الصلاحية.', settings: 'الإعدادات', theme: 'المظهر', language: 'اللغة', reminders: 'التذكيرات', test: 'جرّب إشعارًا', temp: 'جرّب إشعار دابا', passport: 'جواز السفر', ninety: '٩٠ يوم', expired: 'منتهية', noResults: 'لا توجد وثائق ضمن هذا الفلتر.', auto: 'تلقائي', light: 'فاتح', dark: 'غامق' },
 };
 const names = { en: 'English', fr: 'Français', ar: 'العربية' };
 const LIGHT_BG = 'rgb(246, 244, 238)';
@@ -100,7 +100,8 @@ async function run() {
       assert(settingsInfo.radios >= 6, `${file}: expected theme and language radios, got ${settingsInfo.radios}`);
       const mustShow = [L.theme, L.language, L.auto, L.light, L.dark, names.en, names.fr, names.ar];
       mustShow.forEach(s => assert(settingsInfo.text.includes(s), `${file}: settings missing "${s}"`));
-      [L.reminders, L.test].forEach(s => assert(!settingsInfo.text.includes(s), `${file}: reminders block still on the settings screen ("${s}")`));
+      [L.reminders, 'Scheduled reminders'].forEach(s => assert(!settingsInfo.text.includes(s), `${file}: reminders block still on the settings screen ("${s}")`));
+      assert(settingsInfo.text.includes(L.temp), `${file}: the temporary notification test row is missing`);
       assert(settingsInfo.flags.filter(f => f.w >= 20 && f.ok).length >= 3, `${file}: the three flags did not render (${JSON.stringify(settingsInfo.flags)})`);
 
       await click(L.dark, 'radio');

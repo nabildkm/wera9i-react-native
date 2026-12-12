@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Wra9i",
-    "slug": "wra9i",
+    "name": "Docly",
+    "slug": "docly",
     "scheme": "wra9i",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "app.wra9i.local",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#0f766e",
         "foregroundImage": "./assets/android-icon-foreground.png",

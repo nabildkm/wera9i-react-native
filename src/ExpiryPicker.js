@@ -4,18 +4,26 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { parseDay, today, toISO } from './theme';
 import { surf } from './design';
 import { useLanguage } from './uiLanguage';
-import { useStyles } from './uiTheme';
+import { useColors, useStyles, useTheme } from './uiTheme';
 
+// the native Android dialog takes its colours from the app theme (styles.xml: colorPrimary /
+// colorAccent = #0f766e, the app green). The button text colours are passed explicitly so the
+// dialog never falls back to the Material blue.
 export default function ExpiryPicker({ value, onChange, compact = false }) {
   const {t,date:formatDate,align}=useLanguage();
   const s = useStyles(makeStyles);
+  const c = useColors();
+  const { scheme } = useTheme();
   const [open, setOpen] = useState(false);
   const date = parseDay(value) || today();
   const show = () => {
     if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({ value: date, mode: 'date', onValueChange: (_, next) => {
-        if (next) onChange(toISO(next));
-      } });
+      DateTimePickerAndroid.open({ value: date, mode: 'date',
+        positiveButton: { label: t('save'), textColor: c.brand },
+        negativeButton: { label: t('cancel'), textColor: c.mute },
+        onValueChange: (_, next) => {
+          if (next) onChange(toISO(next));
+        } });
     } else setOpen(!open);
   };
   return <View>
@@ -23,7 +31,8 @@ export default function ExpiryPicker({ value, onChange, compact = false }) {
       <Text style={[s.text,align]}>{value ? formatDate(value) : t('chooseDate')}</Text>
       <Text accessible={false} style={s.chevron}>▾</Text>
     </Pressable>
-    {open && Platform.OS === 'ios' && <DateTimePicker display="inline" mode="date" value={date} themeVariant="auto"
+    {open && Platform.OS === 'ios' && <DateTimePicker display="inline" mode="date" value={date}
+      themeVariant={scheme === 'dark' ? 'dark' : 'light'} accentColor={c.brand}
       onChange={(_, next) => { if (next) onChange(toISO(next)); }} />}
   </View>;
 }

@@ -1,4 +1,4 @@
-# Wra9i — version hors ligne (React Native / Expo)
+# Docly — version hors ligne (React Native / Expo)
 
 Application de rappel d'expiration de documents : CIN, passeport, vignette, visite technique, assurance, permis, carte grise.
 Tout fonctionne **sur le téléphone**, sans serveur, sans compte, sans paiement.
@@ -99,3 +99,7 @@ Les trois commandes de l’en-tête (badge hors ligne, langue, sauvegarde) passe
 ## Version 1.0.7
 
 La barre du bas devient une vraie barre d'onglets, pleine largeur et posée sur un filet fin : « Mes papiers » (avec le nombre de documents sur l'icône) et « Paramètres » (roue dentée), l'onglet actif étant surligné par une pastille arrondie derrière son icône. L'écran Sauvegarde disparaît complètement, avec son bouton, ses textes et l'export / restauration JSON. À la place, un écran Paramètres avec deux blocs : Thème (Automatique, Clair, Sombre) et Langue (English, Français, العربية avec les drapeaux). Le mode sombre est un vrai thème : toutes les pages, la carte de la prochaine échéance, les filtres, les badges, les barres de progression et la barre d'onglets ont leur palette sombre, et le choix du thème comme de la langue est gardé au redémarrage. Les dates ont maintenant leur propre couleur, plus discrète que le titre et confortable à lire dans les deux thèmes, partout où une date s'affiche.
+
+## Version 1.0.8
+
+Le nom de l’app s’affiche en latin, **Docly**, partout : nom et slug Expo, libellé du lanceur, en-tête de la liste, textes d’aide et documentation. Le sélecteur de date quitte le bleu Material par défaut pour le vert de l’app (#0f766e) : en-tête du calendrier, jour sélectionné, boutons Enregistrer et Annuler. L’écran Paramètres ne contient plus que Thème et Langue ; le bloc Rappels (test de notification, nombre de rappels programmés) et son message d’erreur sont retirés. Chaque document programme maintenant trois rappels, à 30 jours, 7 jours et 1 jour de l’expiration, à 09:00 heure locale, plus le délai choisi dans le formulaire s’il est différent. Ils sont reprogrammés à chaque enregistrement et à chaque ouverture, le canal Android est créé avant la programmation, l’autorisation est demandée au moment de l’enregistrement, et un échec de programmation n’est plus avalé : l’app affiche la raison.

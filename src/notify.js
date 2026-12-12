@@ -1,8 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { parseDay, remindOn } from './theme';
-
 import { dateLabel, docTitle, text } from './strings';
+import { reminderTimes } from './reminders';
 
 const CHANNEL = 'wra9i-reminders';
 
@@ -26,64 +25,59 @@ export async function ensureChannel(lang) {
   });
 }
 
-export async function ensurePermission(lang) {
+// The permission prompt is only raised when the caller says it is a good moment (a save,
+// i.e. a user action). On launch we read the current status and never prompt.
+export async function ensurePermission(lang, ask = false) {
   await ensureChannel(lang);
-  const cur = await Notifications.getPermissionsAsync();
-  let status = cur.status;
-  if (status !== 'granted') {
-    const ask = await Notifications.requestPermissionsAsync();
-    status = ask.status;
-  }
+  let status = (await Notifications.getPermissionsAsync()).status;
+  if (status !== 'granted' && ask) status = (await Notifications.requestPermissionsAsync()).status;
   return status === 'granted';
-}
-
-function triggerDate(doc) {
-  const day = remindOn(doc);
-  if (!day) return null;
-  const d = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0, 0, 0);
-  const now = Date.now();
-  if (d.getTime() <= now) {
-    // reminder day already passed today: only fire if the expiry is still ahead
-    const exp = parseDay(doc.expires_on);
-    if (!exp || exp.getTime() < now) return null;
-    return new Date(now + 60000);
-  }
-  return d;
 }
 
 // Cancel everything and rebuild the schedule from the current documents.
 let scheduleQueue = Promise.resolve();
-export function rescheduleAll(docs,lang) {
-  scheduleQueue = scheduleQueue.then(() => updateSchedule(docs,lang));
+export function rescheduleAll(docs, lang, options = {}) {
+  scheduleQueue = scheduleQueue.then(() => updateSchedule(docs, lang, options)).catch(() => {});
   return scheduleQueue;
 }
-async function updateSchedule(docs,lang) {
+
+async function updateSchedule(docs, lang, { ask = false } = {}) {
   try {
-    if (!docs.length) { await Notifications.cancelAllScheduledNotificationsAsync(); return {scheduled:0,permission:true}; }
-    const granted = await ensurePermission(lang);
-    if (!granted) return { scheduled: 0, permission: false };
     await Notifications.cancelAllScheduledNotificationsAsync();
-    let n = 0;
-    for (const doc of docs) {
-      const when = triggerDate(doc);
-      if (!when) continue;
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: text(lang,'notificationTitle',{title:docTitle(lang,doc)}),
-          body: text(lang,'notificationBody',{date:dateLabel(lang,doc.expires_on)}),
-          sound: true,
-          data: { docId: doc.id },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: when,
-          channelId: CHANNEL,
-        },
-      });
-      n += 1;
-    }
-    return { scheduled: n, permission: true };
   } catch (e) {
     return { scheduled: 0, permission: false, error: String(e && e.message ? e.message : e) };
   }
+  if (!docs.length) return { scheduled: 0, permission: true, error: null };
+  let granted = false;
+  try {
+    granted = await ensurePermission(lang, ask);
+  } catch (e) {
+    return { scheduled: 0, permission: false, error: String(e && e.message ? e.message : e) };
+  }
+  if (!granted) return { scheduled: 0, permission: false, error: null };
+  let scheduled = 0;
+  let error = null;
+  for (const doc of docs) {
+    for (const { lead, at } of reminderTimes(doc)) {
+      try {
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: text(lang,'notificationTitle',{title:docTitle(lang,doc)}),
+            body: text(lang, lead === 1 ? 'notificationLeadOne' : 'notificationLead', { n: lead, date: dateLabel(lang,doc.expires_on) }),
+            sound: true,
+            data: { docId: doc.id, lead },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: at,
+            channelId: CHANNEL,
+          },
+        });
+        scheduled += 1;
+      } catch (e) {
+        if (!error) error = String(e && e.message ? e.message : e);
+      }
+    }
+  }
+  return { scheduled, permission: true, error };
 }

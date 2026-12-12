@@ -91,7 +91,14 @@ function Screens() {
     try {
       const rows = await listDocs();
       setDocs(rows); setError('');
-      if (updateReminders === true || (updateReminders === 'startup' && rows.length)) await rescheduleAll(rows, lang);
+      if (updateReminders === true || updateReminders === 'startup') {
+        // ask=true only after a save: the Android permission dialog belongs to a user action.
+        const result = await rescheduleAll(rows, lang, { ask: updateReminders === true });
+        if (updateReminders === true && result) {
+          if (!result.permission) Alert.alert(text(lang, 'notificationsOffTitle'), text(lang, 'notificationsOff'));
+          else if (result.error) Alert.alert(text(lang, 'scheduleErrorTitle'), result.error);
+        }
+      }
     } catch { setError('readError'); }
     finally { setBusy(false); }
   }, [lang]);
@@ -114,7 +121,7 @@ function Screens() {
   const isEmpty = !data.length && !error && !busy;
   const header = <View style={s.head}>
     <View style={s.brandRow}>
-      <Text style={[s.brand, align]}>Wra9i</Text>
+      <Text style={[s.brand, align]}>Docly</Text>
       <View accessible accessibilityLabel={t('offline')} style={s.statusDot} />
     </View>
     <Text accessibilityRole="header" style={[s.title, align]}>{t('list')}</Text>
