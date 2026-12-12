@@ -8,11 +8,6 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0f766e"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.wra9i.local"
@@ -21,7 +16,7 @@
       "package": "com.nabil_dk.docly",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0f766e",
+        "backgroundColor": "#0b5d4f",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -38,6 +33,19 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 132,
+          "resizeMode": "contain",
+          "backgroundColor": "#0b5d4f",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0e1411"
+          }
+        }
+      ],
       [
         "expo-notifications",
         {

@@ -1,4 +1,5 @@
 <resources>
+  <color name="splashscreen_background">#0e1411</color>
   <color name="datePicker_colorAccent">#63d6a8</color>
   <color name="datePicker_colorControlActivated">#63d6a8</color>
   <color name="datePicker_colorControlHighlight">#63d6a8</color>

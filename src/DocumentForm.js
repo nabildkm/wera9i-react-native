@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { saveDoc } from './db';
 import ExpiryPicker from './ExpiryPicker';
-import { TYPES, parseDay, today, toISO } from './theme';
+import { TYPES, parseDay } from './theme';
 import { Footer, Icon, Pill, screenGutter, surf, useFooterSpacing } from './design';
 import { useLanguage } from './uiLanguage';
 import { useColors, useStyles } from './uiTheme';
@@ -68,9 +68,6 @@ export default function DocumentForm({doc,onSaved,onCancel,onDelete}) {
       <View onLayout={e=>{dateOffset.current=e.nativeEvent.layout.y;}}>
         <Text accessibilityRole="header" style={[s.label,compact && s.compactLabel,tight && s.tightLabel,align]}>{t('dateStep')}</Text>
         <ExpiryPicker compact={tight} value={expires} onChange={v=>{setExpires(v);setError('');}}/>
-        <View style={s.quick}>{[0,1,15].map(n=>{const d=today();d.setDate(d.getDate()+n);const iso=toISO(d);
-          return <Pill key={n} testID="date-chip" compact active={expires===iso} label={n===0?t('chipNow'):t('chipDays',{n})}
-            onPress={()=>{setExpires(iso);setError('');}}/>;})}</View>
         {error==='needDate' && <Text accessibilityRole="alert" style={[s.error,align]}>{t(error)}</Text>}
       </View>
       <Text accessibilityRole="header" style={[s.label,compact && s.compactLabel,tight && s.tightLabel,align]}>{t('remindStep')}</Text>
@@ -96,7 +93,7 @@ const makeStyles = c => StyleSheet.create({
   fill:{flex:1},wrap:{paddingHorizontal:screenGutter,paddingTop:12,paddingBottom:8},title:{color:c.ink,fontSize:30,fontWeight:'800',marginTop:8},
   sub:{color:c.mute,fontSize:14,marginTop:5},label:{color:c.ink,fontSize:15,fontWeight:'800',marginTop:17,marginBottom:12},compactWrap:{paddingTop:4},compactTitle:{marginTop:0},shortTitle:{fontSize:26},tightLabel:{marginTop:6,marginBottom:6},tightType:{minHeight:58},tightGrid:{gap:6},tightRow:{gap:6},compactLabel:{marginTop:11,marginBottom:8},compactType:{minHeight:62,padding:4,gap:3},
   grid:{gap:9},row:{flexDirection:'row',gap:9},type:{...surf(c),flex:1,minWidth:0,minHeight:74,borderColor:'transparent',borderWidth:2,padding:7,gap:5,alignItems:'center',justifyContent:'center'},
-  selected:{borderColor:c.brand},space:{flex:1},typeLabel:{color:c.ink,fontWeight:'700',fontSize:13,textAlign:'center'},choices:{flexDirection:'row',flexWrap:'wrap',gap:5},quick:{flexDirection:'row',gap:6,marginTop:8,alignItems:'center'},
+  selected:{borderColor:c.brand},space:{flex:1},typeLabel:{color:c.ink,fontWeight:'700',fontSize:13,textAlign:'center'},choices:{flexDirection:'row',flexWrap:'wrap',gap:5},
   error:{color:c.expired,marginTop:6,fontSize:15},footerError:{marginHorizontal:screenGutter},link:{justifyContent:'center',alignSelf:'flex-start',minHeight:48,paddingVertical:7},
   linkText:{color:c.brand,fontSize:14,fontWeight:'700'},extras:{borderTopWidth:1,borderColor:c.line},input:{...surf(c),minHeight:48,padding:12,color:c.ink,fontSize:16},
 });
